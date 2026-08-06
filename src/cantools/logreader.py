@@ -109,7 +109,7 @@ class CandumpDefaultLogPattern(BasePattern):
         data = data.replace(' ', '')
         data = binascii.unhexlify(data)
         timestamp = datetime.datetime.fromtimestamp(float(match_object.group('timestamp')), datetime.timezone.utc)
-        timestamp_format = TimestampFormat.ABSOLUTE
+        timestamp_format = TimestampFormat.RELATIVE
 
         return DataFrame(channel=channel, frame_id=frame_id, data=data, timestamp=timestamp, timestamp_format=timestamp_format)
 
