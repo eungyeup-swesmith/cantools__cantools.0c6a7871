@@ -190,31 +190,28 @@ class PCANTracePatternV11(BasePattern):
         return DataFrame(channel=channel, frame_id=frame_id, data=data, timestamp=timestamp, timestamp_format=timestamp_format)
 
 
-class PCANTracePatternV12(BasePattern):
+@staticmethod
+def unpack(match_object):
     """
-    Adds "Bus" column and 1 microsecond resolution to 1.1
-    1)      6357.213 1  Rx        0401  8    00 00 00 00 00 00 00 00
+    >>> PCANTracePatternV12().match("  1)      6357.213 1  Rx        0401  8    00 00 00 00 00 00 00 00") #doctest: +ELLIPSIS
+    <logreader.DataFrame object at ...>
     """
-    pattern = re.compile(
-        r'^\s*?\d+\)\s*?(?P<timestamp>\d+.\d+)\s+(?P<channel>[0-9])\s+.+\s+(?P<can_id>[0-9A-F]+)\s+(?P<dlc>[0-9])\s+(?P<can_data>[0-9A-F ]*)$')
+    channel = 'pcan' + match_object.group('channel')
+    frame_id = int(match_object.group('can_id'), 16)
+    data = match_object.group('can_data')
+    data = data.replace(' ', '')
+    data = binascii.unhexlify(data)
+    millis = float(match_object.group('timestamp'))
+    timestamp = datetime.timedelta(seconds=millis)
+    timestamp_format = TimestampFormat.RELATIVE
 
-    @staticmethod
-    def unpack(match_object):
-        """
-        >>> PCANTracePatternV12().match("  1)      6357.213 1  Rx        0401  8    00 00 00 00 00 00 00 00") #doctest: +ELLIPSIS
-        <logreader.DataFrame object at ...>
-        """
-        channel = 'pcan' + match_object.group('channel')
-        frame_id = int(match_object.group('can_id'), 16)
-        data = match_object.group('can_data')
-        data = data.replace(' ', '')
-        data = binascii.unhexlify(data)
-        millis = float(match_object.group('timestamp'))
-        # timestamp = datetime.datetime.strptime(match_object.group('timestamp'), "%Y-%m-%d %H:%M:%S.%f")
-        timestamp = datetime.timedelta(milliseconds=millis)
-        timestamp_format = TimestampFormat.RELATIVE
-
-        return DataFrame(channel=channel, frame_id=frame_id, data=data, timestamp=timestamp, timestamp_format=timestamp_format)
+    return DataFrame(
+        channel=channel,
+        frame_id=frame_id,
+        data=data,
+        timestamp=timestamp,
+        timestamp_format=timestamp_format
+    )
 
 
 class PCANTracePatternV13(BasePattern):
