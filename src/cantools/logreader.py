@@ -67,32 +67,29 @@ class CandumpDefaultPattern(BasePattern):
         return DataFrame(channel=channel, frame_id=frame_id, data=data, timestamp=timestamp, timestamp_format=timestamp_format)
 
 
-class CandumpTimestampedPattern(BasePattern):
-    #candump vcan0 -tz
-    # (000.000000)  vcan0  0C8   [8]  F0 00 00 00 00 00 00 00
-    #candump vcan0 -tz -a
-    # (000.000000)  vcan0  0C8   [8]  31 30 30 2E 35 20 46 4D   '100.5 FM'
-    #(Ignore anything after the end of the data to work with candump's ASCII decoding)
-    pattern = re.compile(
-        r'^\s*?\((?P<timestamp>[\d.]+)\)\s+(?P<channel>[a-zA-Z0-9]+)\s+(?P<can_id>[0-9A-F]+)\s+\[\d+\]\s*(?P<can_data>[0-9A-F ]*).*?$')
+@staticmethod
+def unpack(match_object):
+    channel = match_object.group('channel')
+    frame_id = int(match_object.group('can_id'), 16)
+    data = match_object.group('can_data')
+    data = data.replace(' ', '')
+    data = binascii.unhexlify(data)
 
-    @staticmethod
-    def unpack(match_object):
-        channel = match_object.group('channel')
-        frame_id = int(match_object.group('can_id'), 16)
-        data = match_object.group('can_data')
-        data = data.replace(' ', '')
-        data = binascii.unhexlify(data)
+    seconds = float(match_object.group('timestamp'))
+    if seconds <= 662688000:
+        timestamp = datetime.timedelta(seconds=seconds)
+        timestamp_format = TimestampFormat.RELATIVE
+    else:
+        timestamp = datetime.datetime.fromtimestamp(seconds, datetime.timezone.utc)
+        timestamp_format = TimestampFormat.ABSOLUTE
 
-        seconds = float(match_object.group('timestamp'))
-        if seconds < 662688000:  # 1991-01-01 00:00:00, "Released in 1991, the Mercedes-Benz W140 was the first production vehicle to feature a CAN-based multiplex wiring system."
-            timestamp = datetime.timedelta(seconds=seconds)
-            timestamp_format = TimestampFormat.RELATIVE
-        else:
-            timestamp = datetime.datetime.fromtimestamp(seconds, datetime.timezone.utc)
-            timestamp_format = TimestampFormat.ABSOLUTE
-
-        return DataFrame(channel=channel, frame_id=frame_id, data=data, timestamp=timestamp, timestamp_format=timestamp_format)
+    return DataFrame(
+        channel=channel,
+        frame_id=frame_id,
+        data=data,
+        timestamp=timestamp,
+        timestamp_format=timestamp_format,
+    )
 
 
 class CandumpDefaultLogPattern(BasePattern):
