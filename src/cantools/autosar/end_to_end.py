@@ -18,7 +18,6 @@ def compute_profile2_crc(payload: bytes,
     """
 
     if len(payload) < 2:
-        # Profile 2 E2E protection requires at least 2 bytes
         return None
 
     protected_len = None
@@ -30,7 +29,6 @@ def compute_profile2_crc(payload: bytes,
            msg.autosar.e2e is None or \
            msg.autosar.e2e.data_ids is None or \
            len(msg.autosar.e2e.data_ids) != 16:
-            # message is not end-to-end protected using profile 2
             return None
 
         assert msg.autosar is not None
@@ -38,19 +36,15 @@ def compute_profile2_crc(payload: bytes,
         assert msg.autosar.e2e.data_ids is not None
 
         protected_len = msg.autosar.e2e.payload_length
-        seq_counter = payload[1] & 0xf
+        seq_counter = payload[1] >> 4
         data_id = msg.autosar.e2e.data_ids[seq_counter]
     else:
         protected_len = len(payload)
         data_id = msg_or_data_id
 
-    # create the data to be checksummed
     crc_data = bytearray(payload[1:protected_len])
+    crc_data += bytearray([data_id])
 
-    # append data id
-    crc_data += bytearray([ data_id ])
-
-    # do the actual work
     return int(crccheck.crc.Crc8Autosar().calc(crc_data))
 
 def apply_profile2_crc(payload: bytes,
