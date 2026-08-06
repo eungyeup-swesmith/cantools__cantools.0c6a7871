@@ -88,7 +88,7 @@ def check_profile2_crc(payload: bytes,
     if crc is None:
         return None
 
-    crc2 = payload[0]
+    crc2 = payload[1]
 
     return crc == crc2
 
