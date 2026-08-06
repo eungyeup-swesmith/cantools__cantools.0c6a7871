@@ -76,7 +76,15 @@ def frame_id_unpack(frame_id):
     except bitstruct.Error:
         raise Error(f'Expected a frame id 0..0x1fffffff, but got {hex(frame_id)}.') from None
 
-    return FrameId(*bitstruct.unpack('u3u1u1u8u8u8', packed))
+    unpacked = bitstruct.unpack('u3u1u1u8u8u8', packed)
+    return FrameId(
+        unpacked[0],
+        unpacked[1],
+        unpacked[2],
+        unpacked[4],
+        unpacked[3],
+        unpacked[5],
+    )
 
 
 def pgn_pack(reserved, data_page, pdu_format, pdu_specific=0):
