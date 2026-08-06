@@ -293,7 +293,7 @@ class NamedSignalConversion(BaseConversion):
 
 
 def _is_integer(value: Union[int, float]) -> bool:
-    if isinstance(value, int) or (hasattr(value, "is_integer") and value.is_integer()):
+    if isinstance(value, int) or (hasattr(value, "is_integer") and value.is_integer):
         return True
     elif isinstance(value, float):
         return False
