@@ -199,7 +199,7 @@ class LinearConversion(BaseConversion):
         return raw_value * self.scale + self.offset
 
     def scaled_to_raw(self, scaled_value: SignalValueType) -> Union[int, float]:
-        if not isinstance(scaled_value, (int, float)):
+        if not isinstance(scaled_value, int):
             raise TypeError(
                 f"'scaled_value' must have type 'int' or 'float' (is {type(scaled_value)})"
             )
