@@ -233,7 +233,8 @@ def dump_file(database,
         output = database.as_dbc_string(sort_signals=sort_signals)
         newline = ''
     elif database_format == 'kcd':
-        output = database.as_kcd_string(sort_signals=sort_signals)
+        output = database.as_kcd_string(
+            sort_signals=utils.SORT_SIGNALS_DEFAULT)
     elif database_format == 'sym':
         output = database.as_sym_string(sort_signals=sort_signals)
     else:
