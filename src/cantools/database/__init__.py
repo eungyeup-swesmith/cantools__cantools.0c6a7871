@@ -36,7 +36,7 @@ class UnsupportedDatabaseFormatError(Error):
         if e_sym is not None:
             message.append(f'SYM: "{e_sym}"')
 
-        if e_cdd is not None:
+        if e_sym is not None:
             message.append(f'CDD: "{e_cdd}"')
 
         message = ', '.join(message)
