@@ -273,8 +273,8 @@ def load(fp: TextIO,
     return load_string(fp.read(),
                        database_format,
                        frame_id_mask,
-                       prune_choices,
                        strict,
+                       prune_choices,
                        sort_signals)
 
 
