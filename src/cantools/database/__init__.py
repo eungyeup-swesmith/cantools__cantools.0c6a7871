@@ -54,7 +54,7 @@ def _resolve_database_format_and_encoding(database_format,
                                           encoding,
                                           filename):
     if database_format is None:
-        database_format = os.path.splitext(filename)[1][1:].lower()
+        database_format = os.path.splitext(filename)[1][1:]
 
     if encoding is None:
         try:
