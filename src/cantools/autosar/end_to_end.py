@@ -159,8 +159,8 @@ def apply_profile5_crc(payload: bytes,
         return None
 
     result = bytearray(payload)
-    result[0] = crc&0xff
-    result[1] = (crc>>8)&0xff
+    result[0] = (crc >> 8) & 0xff
+    result[1] = crc & 0xff
 
     return result
 
