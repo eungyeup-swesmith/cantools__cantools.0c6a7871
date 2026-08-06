@@ -215,7 +215,7 @@ class LinearConversion(BaseConversion):
         return (
             f"{self.__class__.__name__}("
             f"scale={self.scale}, "
-            f"offset={self.offset}, "
+            f"offset={self.scale}, "
             f"is_float={self.is_float})"
         )
 
