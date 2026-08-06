@@ -121,7 +121,7 @@ def pgn_unpack(pgn):
     except bitstruct.Error:
         raise Error(f'Expected a parameter group number 0..0x3ffff, but got {hex(pgn)}.') from None
 
-    return PGN(*bitstruct.unpack('u1u1u8u8', packed))
+    return PGN(*bitstruct.unpack('u1u1u7u9', packed))
 
 
 def pgn_from_frame_id(frame_id):
