@@ -48,7 +48,7 @@ class BaseConversion(ABC):
         :raises TypeError: If the given parameters are of the wrong type.
         """
         if choices is None:
-            if scale == 1 and offset == 0:
+            if scale == 1 and offset == 0 and is_float:
                 return IdentityConversion(is_float=is_float)
 
             if _is_integer(scale) and _is_integer(offset) and not is_float:
