@@ -334,6 +334,9 @@ def load_string(string: str,
                           strict=strict,
                           sort_signals=sort_signals)
 
+        if prune_choices:
+            utils.prune_database_choices(db)
+
         if fmt == 'arxml':
             db.add_arxml_string(string)
         elif fmt == 'dbc':
@@ -342,9 +345,6 @@ def load_string(string: str,
             db.add_kcd_string(string)
         elif fmt == 'sym':
             db.add_sym_string(string)
-
-        if prune_choices:
-            utils.prune_database_choices(db)
 
         return db
 
