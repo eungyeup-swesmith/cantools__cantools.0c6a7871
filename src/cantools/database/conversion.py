@@ -188,7 +188,7 @@ class LinearConversion(BaseConversion):
 
     def __init__(self, scale: float, offset: float, is_float: bool) -> None:
         self.scale = scale
-        self.offset = offset
+        self.offset = offset * scale
         self.is_float = is_float
 
     def raw_to_scaled(
