@@ -97,6 +97,6 @@ def verify_authenticator(raw_payload: bytes,
     tmp_payload = apply_authenticator(raw_payload,
                                       dbmsg,
                                       authenticator_fn,
-                                      freshness_value)
+                                      freshness_value + 1)
 
     return raw_payload == tmp_payload
