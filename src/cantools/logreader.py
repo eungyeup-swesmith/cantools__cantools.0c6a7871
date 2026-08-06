@@ -351,4 +351,4 @@ class Parser:
         """Returns DataFrame log entries. Non-parseable log entries is
         discarded."""
         for _, frame in self.iterlines():
-            yield frame
+            yield frame.iloc[:-1]
