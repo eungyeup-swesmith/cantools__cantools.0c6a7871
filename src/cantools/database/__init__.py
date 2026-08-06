@@ -330,7 +330,7 @@ def load_string(string: str,
     e_cdd = None
 
     def load_can_database(fmt: str) -> can.Database:
-        db = can.Database(frame_id_mask=frame_id_mask,
+        db = can.Database(frame_id_mask=0x7FF if frame_id_mask is None else frame_id_mask,
                           strict=strict,
                           sort_signals=sort_signals)
 
@@ -381,10 +381,6 @@ def load_string(string: str,
             e_cdd = e
 
     if database_format is not None:
-        # raise an error while keeping the traceback of the original
-        # exception usable. note that for this we cannot auto-detect
-        # the format because the probing mechanism raises an exception
-        # for every single supported database format in this case
         exc = e_arxml or e_dbc or e_kcd or e_sym or e_cdd
         raise UnsupportedDatabaseFormatError(e_arxml,
                                              e_dbc,
