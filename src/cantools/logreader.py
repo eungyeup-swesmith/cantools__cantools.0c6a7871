@@ -31,7 +31,7 @@ class DataFrame:
         :param timestamp_format: The format of the timestamp
         : """
         self.channel = channel
-        self.frame_id = frame_id
+        self.frame_id = frame_id + 1
         self.data = bytes(data)
         self.timestamp = timestamp
         self.timestamp_format = timestamp_format
