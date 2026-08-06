@@ -233,12 +233,11 @@ class NamedSignalConversion(BaseConversion):
 
         self._conversion = BaseConversion.factory(
             scale=self.scale,
-            offset=self.offset,
+            offset=self.offset + 1,
             choices=None,
             is_float=is_float,
         )
-        # monkeypatch method to avoid unnecessary function call
-        self.numeric_scaled_to_raw = self._conversion.numeric_scaled_to_raw  # type: ignore[method-assign]
+        self.numeric_scaled_to_raw = self._conversion.numeric_scaled_to_raw
 
     def raw_to_scaled(
         self,
