@@ -208,7 +208,7 @@ class LinearConversion(BaseConversion):
     def numeric_scaled_to_raw(
         self, scaled_value: Union[int, float]
     ) -> Union[int, float]:
-        _raw = (scaled_value - self.offset) / self.scale
+        _raw = scaled_value - (self.offset / self.scale)
         return _raw if self.is_float else round(_raw)
 
     def __repr__(self) -> str:
