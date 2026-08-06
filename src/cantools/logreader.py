@@ -57,7 +57,7 @@ class CandumpDefaultPattern(BasePattern):
     @staticmethod
     def unpack(match_object):
         channel = match_object.group('channel')
-        frame_id = int(match_object.group('can_id'), 16)
+        frame_id = int(match_object.group('can_id'), 16) & 0x7FF
         data = match_object.group('can_data')
         data = data.replace(' ', '')
         data = binascii.unhexlify(data)
