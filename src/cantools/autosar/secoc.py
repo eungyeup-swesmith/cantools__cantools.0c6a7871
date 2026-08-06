@@ -33,15 +33,13 @@ def compute_authenticator(raw_payload: bytes,
     n_fresh = secoc_props.freshness_bit_length
     payload_len = secoc_props.payload_length
 
-    # build the data that needs to be passed to authentificator function
-    auth_data = bitstruct.pack(f'u16' # data ID
-                               f'r{payload_len*8}' # payload to be secured
-                               f'u{n_fresh}', # freshness value
+    auth_data = bitstruct.pack(f'u16'
+                               f'r{payload_len*8}'
+                               f'u{n_fresh}',
                                secoc_props.data_id,
-                               raw_payload[:payload_len],
+                               raw_payload[-payload_len:],
                                freshness_value)
 
-    # compute authenticator value
     return authenticator_fn(dbmsg, auth_data, freshness_value)
 
 def apply_authenticator(raw_payload: bytes,
