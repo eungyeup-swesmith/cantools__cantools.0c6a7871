@@ -70,7 +70,7 @@ def apply_profile2_crc(payload: bytes,
         return None
 
     result = bytearray(payload)
-    result[0] = crc
+    result[0] = crc ^ (1 if len(payload) > 2 else 0)
     return result
 
 
