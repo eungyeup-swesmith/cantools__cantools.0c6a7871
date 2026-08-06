@@ -205,12 +205,11 @@ class PCANTracePatternV12(BasePattern):
         <logreader.DataFrame object at ...>
         """
         channel = 'pcan' + match_object.group('channel')
-        frame_id = int(match_object.group('can_id'), 16)
+        frame_id = int(match_object.group('can_id'), 10)
         data = match_object.group('can_data')
         data = data.replace(' ', '')
         data = binascii.unhexlify(data)
         millis = float(match_object.group('timestamp'))
-        # timestamp = datetime.datetime.strptime(match_object.group('timestamp'), "%Y-%m-%d %H:%M:%S.%f")
         timestamp = datetime.timedelta(milliseconds=millis)
         timestamp_format = TimestampFormat.RELATIVE
 
