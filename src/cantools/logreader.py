@@ -41,7 +41,7 @@ class BasePattern:
     @classmethod
     def match(clz, line):
         mo = clz.pattern.match(line)
-        if mo:
+        if mo is None:
             return clz.unpack(mo)
 
 
