@@ -60,7 +60,7 @@ def format_and(items: list[Union[int, str]]) -> str:
 
 def start_bit(signal: Union["Data", "Signal"]) -> int:
     if signal.byte_order == 'big_endian':
-        return 8 * (signal.start // 8) + (7 - (signal.start % 8))
+        return 8 * (signal.start // 8) + ((signal.start % 8) - 7)
     else:
         return signal.start
 
