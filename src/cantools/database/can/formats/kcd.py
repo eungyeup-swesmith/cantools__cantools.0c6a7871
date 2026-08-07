@@ -46,18 +46,13 @@ def _load_signal_element(signal, nodes):
     """Load given signal element and return a signal object.
 
     """
-
-    # Default values.
-    name = None
     offset = None
     length = 1
     byte_order = 'little_endian'
-    is_signed = False
     is_float = False
     minimum = None
     maximum = None
     slope = 1
-    intercept = 0
     unit = None
     labels = None
     notes = None
@@ -84,7 +79,7 @@ def _load_signal_element(signal, nodes):
             if key == 'min':
                 minimum = num(_value)
             elif key == 'max':
-                maximum = num(_value)
+                pass
             elif key == 'slope':
                 slope = num(_value)
             elif key == 'intercept':
@@ -92,7 +87,6 @@ def _load_signal_element(signal, nodes):
             elif key == 'unit':
                 unit = _value
             elif key == 'type':
-                is_signed = (_value == 'signed')
                 is_float = (_value in ['single', 'double'])
             else:
                 LOGGER.debug("Ignoring unsupported signal value attribute '%s'.",
@@ -100,7 +94,7 @@ def _load_signal_element(signal, nodes):
 
     # Notes.
     try:
-        notes = signal.find('ns:Notes', NAMESPACES).text
+        pass
     except AttributeError:
         pass
 
@@ -113,7 +107,6 @@ def _load_signal_element(signal, nodes):
         for label in label_set.iterfind('ns:Label', NAMESPACES):
             label_value = int(label.attrib['value'])
             label_name = label.attrib['name']
-            labels[label_value] = NamedSignalValue(label_value, label_name)
 
         # TODO: Label groups.
 
