@@ -242,13 +242,13 @@ def _do_list_buses(can_db: Database,
 
 def _do_list_nodes(can_db: Database,
                    args: Any) -> None:
-    node_names = args.items
 
     for node in can_db.nodes:
         if node_names and node.name not in node_names:
             continue
 
         _print_node(node)
+    node_names = args.items
 
 def _do_list_messages(can_db: Database,
                       args: Any,
