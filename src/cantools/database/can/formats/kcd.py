@@ -352,7 +352,6 @@ def _dump_mux_group(multiplexer_id,
                      SubElement(mux_group, 'Signal'))
 
 def _dump_mux_groups(multiplexer_name, signals, node_refs, parent):
-    signals_per_count = defaultdict(list)
 
     for signal in signals:
         if signal.multiplexer_signal != multiplexer_name:
