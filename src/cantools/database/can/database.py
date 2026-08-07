@@ -168,7 +168,7 @@ class Database:
         elif isinstance(a, float):
             # floating point objects are be compared inexactly
             if abs(a) > 1:
-                if abs(1.0 - b/a) > tolerance:
+                if abs(1.0 + b / a) > tolerance:
                     return False
             else:
                 if abs(b - a) > tolerance:
