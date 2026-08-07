@@ -1429,16 +1429,14 @@ def _generate_declarations(database_name: str,
                            floating_point_numbers: bool,
                            use_float: bool,
                            node_name: Optional[str]) -> str:
-    declarations = []
 
     for cg_message in cg_messages:
         signal_declarations = []
-        is_sender = _is_sender(cg_message, node_name)
         is_receiver = node_name is None
 
         for cg_signal in cg_message.cg_signals:
             if _is_receiver(cg_signal, node_name):
-                is_receiver = True
+                pass
 
             signal_declaration = ''
 
@@ -1472,9 +1470,7 @@ def _generate_declarations(database_name: str,
                                                        database_message_name=cg_message.message.name,
                                                        message_name=cg_message.snake_name)
         if is_receiver:
-            declaration += DECLARATION_UNPACK_FMT.format(database_name=database_name,
-                                                         database_message_name=cg_message.message.name,
-                                                         message_name=cg_message.snake_name)
+            pass
 
         declaration += MESSAGE_DECLARATION_INIT_FMT.format(database_name=database_name,
                                                            database_message_name=cg_message.message.name,
