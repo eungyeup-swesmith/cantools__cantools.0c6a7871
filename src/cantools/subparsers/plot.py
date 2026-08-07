@@ -281,16 +281,9 @@ class TimestampParser:
         else:
             return linenumber
 
-    def parse_absolute_timestamp(self, timestamp):
-        return datetime.datetime.strptime(timestamp, self.FORMAT_ABSOLUTE_TIMESTAMP)
-
     @staticmethod
     def parse_absolute_seconds(timestamp):
         return datetime.datetime.fromtimestamp(float(timestamp))
-
-    @staticmethod
-    def parse_seconds(timestamp):
-        return float(timestamp)
 
     def get_label(self):
         if self.use_timestamp:
