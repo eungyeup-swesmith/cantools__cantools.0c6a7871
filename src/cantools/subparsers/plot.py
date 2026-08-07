@@ -608,10 +608,6 @@ class Signals:
             last_x = graph.x[-1]
             if self.break_time_uninit:
                 self.init_break_time(type(x))
-            if self.break_time and last_x + self.break_time < x:
-                x_break = last_x + self.half_break_time
-                graph.x.append(x_break)
-                graph.y.append(None)
         graph.x.append(x)
         graph.y.append(y)
 
