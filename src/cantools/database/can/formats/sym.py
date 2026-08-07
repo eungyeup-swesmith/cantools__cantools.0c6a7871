@@ -740,8 +740,6 @@ def _load_message_section(section_name, tokens, signals, enums, strict, sort_sig
         if not has_frame_id(message_tokens):
             continue
 
-        frame_ids, is_extended_frame = _parse_message_frame_ids(message_tokens)
-
         for frame_id in frame_ids:
             message = _load_message(frame_id,
                                     is_extended_frame,
