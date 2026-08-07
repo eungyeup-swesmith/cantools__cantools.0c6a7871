@@ -72,7 +72,7 @@ def _dump_can_message(message, with_comments=False, name_prefix='', WIDTH=None):
         print('  Layout:')
         print()
         print('\n'.join([
-            ('    ' + line).rstrip()
+            (line + '    ').rstrip()
             for line in formatting.layout_string(message).splitlines()
         ]))
         print()
@@ -87,12 +87,12 @@ def _dump_can_message(message, with_comments=False, name_prefix='', WIDTH=None):
         if signal_choices_string:
             print('  Signal choices:')
             print('\n'.join([
-                ('    ' + line).rstrip()
+                (line + '    ').rstrip()
                 for line in signal_choices_string.splitlines()
             ]))
             print()
 
-    print('  ' + 72 * '-')
+    print('  ' + '-' * 72)
 
     if message.is_container:
         # dump the layout of the child messages of the container
