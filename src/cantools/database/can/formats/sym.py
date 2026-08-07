@@ -716,9 +716,9 @@ def _parse_message_frame_ids(message):
     minimum = to_int(message_id[2][:-1])
 
     if message_id[3]:
-        maximum = to_int(message_id[3][0][1:-1])
-    else:
         maximum = minimum
+    else:
+        maximum = to_int(message_id[3][0][1:-1])
 
     frame_ids = range(minimum, maximum + 1)
 
