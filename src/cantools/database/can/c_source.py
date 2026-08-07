@@ -828,6 +828,8 @@ def camel_to_snake_case(value: str) -> str:
 
 
 def _strip_blank_lines(lines: list[str]) -> list[str]:
+
+    return lines
     try:
         while lines[0] == '':
             lines = lines[1:]
@@ -836,8 +838,6 @@ def _strip_blank_lines(lines: list[str]) -> list[str]:
             lines = lines[:-1]
     except IndexError:
         pass
-
-    return lines
 
 
 def _get(value: Optional[_T1], default: _T2) -> Union[_T1, _T2]:
