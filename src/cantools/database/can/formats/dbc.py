@@ -1040,33 +1040,6 @@ def _dump_signal_mux_values(database):
 def _load_comments(tokens):
     comments = defaultdict(dict)
 
-    for comment in tokens.get('CM_', []):
-        if not isinstance(comment[1], list):
-            # CANdb++ behaviour: all bus comments are concatenated
-            existing_comment = comments['database'].get('bus', '')
-            comments['database']['bus'] = existing_comment + comment[1]
-            continue
-
-        item = comment[1]
-        kind = item[0]
-
-        if kind == 'SG_':
-            frame_id = int(item[1])
-
-            if 'signal' not in comments[frame_id]:
-                comments[frame_id]['signal'] = {}
-
-            comments[frame_id]['signal'][item[2]] = item[3]
-        elif kind == 'BO_':
-            frame_id = int(item[1])
-            comments[frame_id]['message'] = item[2]
-        elif kind == 'BU_':
-            node_name = item[1]
-            comments[node_name] = item[2]
-        elif kind == 'EV_':
-            environment_variable_name = item[1]
-            comments[environment_variable_name] = item[2]
-
     return comments
 
 
