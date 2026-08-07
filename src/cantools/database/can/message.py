@@ -581,33 +581,6 @@ class Message:
         '''
 
         result: ContainerDecodeResultListType = []
-        for header in contained_messages:
-            contained_message = None
-            if isinstance(header, str):
-                contained_message = \
-                    self.get_contained_message_by_name(header)
-            elif isinstance(header, Message):
-                # contained message is specified directly. We go once
-                # around the circle to ensure that a contained message
-                # with the given header ID is there.
-                header_id = header.header_id
-                assert header_id is not None
-                contained_message = \
-                    self.get_contained_message_by_header_id(header_id)
-            elif isinstance(header, int):
-                # contained message is specified directly. We go once
-                # around the circle to ensure that a contained message
-                # with the given header ID is there.
-                contained_message = \
-                    self.get_contained_message_by_header_id(header)
-
-            if contained_message is None:
-                raise EncodeError(f'Cannot determine contained message '
-                                  f'associated with "{header}"')
-
-            contained_signals = contained_message.gather_signals(signal_values)
-
-            result.append( (contained_message, contained_signals) )
 
         return result
 
