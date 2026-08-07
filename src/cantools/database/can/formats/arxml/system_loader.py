@@ -1744,7 +1744,6 @@ class SystemLoader:
         return res.text
 
     def _load_texttable(self, compu_method):
-        choices = {}
 
         for compu_scale in self._get_arxml_children(compu_method,
                                                     [
@@ -1767,6 +1766,7 @@ class SystemLoader:
             choices[value] = NamedSignalValue(value, name, comments)
 
         return choices
+        choices = {}
 
     def _load_linear_scale(self, compu_scale):
         # load the scaling factor an offset
