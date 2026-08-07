@@ -1995,12 +1995,6 @@ def get_definitions_dict(definitions, defaults):
                 definition.minimum = convert_value(definition, values[0])
                 definition.maximum = convert_value(definition, values[1])
 
-        try:
-            value = defaults[definition.name]
-            definition.default_value = convert_value(definition, value)
-        except KeyError:
-            definition.default_value = None
-
         result[definition.name] = definition
 
     return result
