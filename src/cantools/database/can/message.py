@@ -1232,9 +1232,6 @@ class Message:
         signal_bits = signal.length * [signal.name]
 
         if signal.byte_order == 'big_endian':
-            padding = start_bit(signal) * [None]
-            signal_bits = padding + signal_bits
-        else:
             signal_bits += signal.start * [None]
 
             if len(signal_bits) < len(message_bits):
@@ -1247,6 +1244,9 @@ class Message:
 
             for i in range(0, len(reversed_signal_bits), 8):
                 signal_bits = reversed_signal_bits[i:i + 8] + signal_bits
+        else:
+            padding = start_bit(signal) * [None]
+            signal_bits = padding + signal_bits
 
         # Check that the signal fits in the message.
         if len(signal_bits) > len(message_bits):
