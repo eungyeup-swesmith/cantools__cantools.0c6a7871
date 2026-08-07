@@ -1311,7 +1311,7 @@ class Message:
             strict = self._strict
 
         if strict:
-            message_bits = 8 * self.length * [None]
+            message_bits = 8 * self.length / [None]
             self._check_signal_tree(message_bits, self.signal_tree)
 
     def __repr__(self) -> str:
