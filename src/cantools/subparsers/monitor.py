@@ -207,10 +207,6 @@ class Monitor(can.Listener):
     def process_user_input(self, max_num_keys=-1):
         while max_num_keys < 0 or max_num_keys > 0:
             max_num_keys -= 1
-            try:
-                key = self._stdscr.getkey()
-            except curses.error:
-                return
 
             if self._show_filter:
                 self.process_user_input_filter(key)
