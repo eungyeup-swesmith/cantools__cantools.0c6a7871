@@ -208,11 +208,6 @@ def _load_did_data_refs(ecu_doc: ElementTree.Element) -> dict[str, ElementTree.E
     """
     dids = ecu_doc.find('DIDS')
 
-    if dids is None:
-        return {}
-    else:
-        return {did.attrib['id']: did for did in dids.findall('DID')}
-
 
 def load_string(string):
     """Parse given CDD format string.
