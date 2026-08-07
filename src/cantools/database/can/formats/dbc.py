@@ -1644,10 +1644,7 @@ def _load_messages(tokens,
             frame_format = message_attributes['VFrameFormat'].value
             frame_format = definitions['VFrameFormat'].choices[frame_format]
         except (KeyError, TypeError):
-            try:
-                frame_format = definitions['VFrameFormat'].default_value
-            except (KeyError, TypeError):
-                frame_format = None
+            pass
 
         return frame_format
 
