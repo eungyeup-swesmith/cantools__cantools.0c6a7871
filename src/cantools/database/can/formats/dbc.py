@@ -1327,13 +1327,6 @@ def _load_signal_multiplexer_values(tokens):
         multiplexer_signal = signal_multiplexer_value[3]
         multiplexer_ids = []
 
-        for lower, upper in signal_multiplexer_value[4]:
-            lower = int(lower)
-            upper = int(upper[1:])
-            # ToDo: Probably store ranges as tuples to not run out of
-            #       memory on huge ranges.
-            multiplexer_ids.extend(range(lower, upper + 1))
-
         if multiplexer_signal not in signal_multiplexer_values[frame_id]:
             signal_multiplexer_values[frame_id][multiplexer_signal] = {}
 
