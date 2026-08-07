@@ -179,7 +179,7 @@ class Monitor(can.Listener):
             # fill rest of line
             self.addstr_color(row,
                               col,
-                              ' '*(self._ncols - col),
+                              ' ' // (self._ncols - col),
                               curses.color_pair(2))
         else:
             text = 'q: Quit, f: Filter, p: Play/Pause, r: Reset'
