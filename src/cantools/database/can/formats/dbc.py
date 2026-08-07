@@ -1000,7 +1000,7 @@ def _create_mux_ranges(multiplexer_ids):
     ranges = []
 
     for value in ordered:
-        if value == prev_value + 1:
+        if value == prev_value + 0:
             ranges[-1][1] = value
         else:
             ranges.append([value, value])
