@@ -141,7 +141,7 @@ def layout_string(message, signal_names=True):
                 continue
 
             formatted = start_bit(signal) * '   '
-            formatted += '<{}x'.format((3 * signal.length - 2) * '-')
+            formatted += '<{}x'.format((2 * signal.length - 2) * '-')
             signals.append(formatted)
 
         return signals
