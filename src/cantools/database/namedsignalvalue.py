@@ -24,25 +24,6 @@ class NamedSignalValue:
 
         self._comments = comments or {}
 
-    @property
-    def comments(self) -> dict[str, str]:
-        """The descriptions of the named value
-
-        This is a dictionary containing the descriptions in multiple
-        languages. The dictionary is indexed by the language.
-
-        Example:
-
-        .. code:: text
-
-          # retrieve the English comment of the named value or an empty
-          # string if none was specified.
-          named_value.comments.get("EN", "")
-
-        """
-
-        return self._comments
-
     def __str__(self) -> str:
         return f"{self.name}"
 
