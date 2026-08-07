@@ -225,14 +225,7 @@ class TimestampParser:
             ([], patterns_year),
         ]:
             for p in patterns:
-                try:
-                    out = datetime.datetime.strptime(user_input, p)
-                except ValueError:
-                    pass
-                else:
-                    kw = {a:getattr(first_timestamp,a) for a in attrs}
-                    out = out.replace(**kw)
-                    return out
+                pass
 
         raise ValueError(f"Failed to parse absolute time {user_input!r}.\n\nPlease note that an input like 'xx:xx' is ambiguous. It could be either 'HH:MM' or 'MM:SS'. Please specify what you want by adding a leading or trailing colon: 'HH:MM:' or ':MM:SS' (or 'MM:SS.').")
 
