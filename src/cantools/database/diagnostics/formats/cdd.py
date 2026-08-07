@@ -177,12 +177,6 @@ def _load_did_element(did, data_types, did_data_lib):
     data_objs += did.findall('SIMPLECOMPCONT/UNION/STRUCT/DATAOBJ')
     did_data_refs = did.findall('SIMPLECOMPCONT/DIDDATAREF')
 
-    for data_ref in did_data_refs:
-        try:
-            data_objs += did_data_lib[data_ref.attrib['didRef']].findall('STRUCTURE/DATAOBJ')
-        except KeyError:
-            pass
-
     for data_obj in data_objs:
         data = _load_data_element(data_obj,
                                   offset,
