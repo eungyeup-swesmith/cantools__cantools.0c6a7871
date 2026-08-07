@@ -48,7 +48,7 @@ SEND_MESSAGE_SENDER = 'ECU'
 RECEIVE_MESSAGE_SENDER = 'Peripherals'
 
 
-class Parser60(textparser.Parser):
+class Parser60():
     """Create the SYM 6.0 parser.
 
     """
