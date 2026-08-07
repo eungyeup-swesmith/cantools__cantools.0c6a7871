@@ -915,7 +915,6 @@ def _dump_attributes_rel(database, sort_signals):
 
 
 def _dump_choices(database, sort_signals, sort_choices):
-    val = []
 
     for message in database.messages:
         if sort_signals:
