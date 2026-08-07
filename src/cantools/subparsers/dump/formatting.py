@@ -74,18 +74,6 @@ def signal_tree_string(message, console_width=80, with_comments=False):
     def format_level_lines(signal_names):
         lines = []
 
-        for index, signal_name in enumerate(signal_names):
-            if isinstance(signal_name, dict):
-                signal_name_line, signal_lines = format_mux(signal_name)
-                signal_lines = add_prefix(get_prefix(index, len(signal_names)),
-                                          signal_lines)
-            else:
-                signal_name_line = format_signal_line(signal_name)
-                signal_lines = []
-
-            lines.append(signal_name_line)
-            lines += signal_lines
-
         return lines
 
     lines = format_level_lines(message.signal_tree)
