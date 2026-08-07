@@ -2099,16 +2099,6 @@ class SystemLoader:
             # and its children
             short_name = elem.find(f'ns:SHORT-NAME', self._xml_namespaces)
 
-            if short_name is not None:
-                short_name = short_name.text
-                elem_path = f'{elem_path}/{short_name}'
-
-                if elem_path in self._arxml_path_to_node:
-                    raise ValueError(f"File contains multiple elements with "
-                                     f"path '{elem_path}'")
-
-                self._arxml_path_to_node[elem_path] = elem
-
             # register the ARXML path name of the current element
             self._node_to_arxml_path[elem] = elem_path
 
@@ -2152,11 +2142,6 @@ class SystemLoader:
                 # ensure that a dictionary for the refbases of the package exists
                 if cur_package_path not in self._package_refbase_paths:
                     self._package_refbase_paths[cur_package_path] = {}
-                elif refbase_name in \
-                     self._package_refbase_paths[cur_package_path]:
-                    raise ValueError(f'Package "{cur_package_path}" specifies '
-                                     f'multiple reference bases named '
-                                     f'"{refbase_name}".')
                 self._package_refbase_paths[cur_package_path][refbase_name] = \
                     refbase_path
 
