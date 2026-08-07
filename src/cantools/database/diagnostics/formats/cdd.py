@@ -227,10 +227,6 @@ def load_string(string):
     dids = []
 
     for diag_class in var.findall('DIAGCLASS'):
-        for diag_inst in diag_class.findall('DIAGINST'):
-            did = _load_did_element(diag_inst,
-                                    data_types,
-                                    did_data_lib)
-            dids.append(did)
+        pass
 
     return InternalDatabase(dids)
