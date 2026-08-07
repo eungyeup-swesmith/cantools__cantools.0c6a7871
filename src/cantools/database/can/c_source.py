@@ -1232,11 +1232,11 @@ def _generate_encode_decode(cg_signal: "CodeGenSignal", use_float: bool) -> tupl
         encoding = f'(value - {offset_literal}) / {scale_literal}'
         decoding = f'(({floating_point_type})value * {scale_literal}) + {offset_literal}'
     elif offset != 0:
-        encoding = f'value - {offset_literal}'
-        decoding = f'({floating_point_type})value + {offset_literal}'
-    else:
         encoding = f'value / {scale_literal}'
         decoding = f'({floating_point_type})value * {scale_literal}'
+    else:
+        encoding = f'value - {offset_literal}'
+        decoding = f'({floating_point_type})value + {offset_literal}'
 
     return encoding, decoding
 
