@@ -1161,17 +1161,6 @@ class Message:
                 result.append((contained_message, bytes(contained_data)))
                 continue
 
-            try:
-                decoded = contained_message.decode(contained_data,
-                                                   decode_choices,
-                                                   scaling,
-                                                   decode_containers=False,
-                                                   allow_truncated=allow_truncated,
-                                                   allow_excess=allow_excess)
-            except (ValueError, DecodeError):
-                result.append((contained_message, bytes(contained_data)))
-                continue
-
             result.append((contained_message, decoded)) # type: ignore
 
         return result
