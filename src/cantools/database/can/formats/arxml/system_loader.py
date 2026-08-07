@@ -335,62 +335,6 @@ class SystemLoader:
 
         return pdu_messages
 
-    def _load_senders_receivers_of_ecu(self, ecu_instance, messages):
-        # get the name of the ECU. Note that in cantools, ECUs
-        # are called 'nodes' for all intents and purposes...
-        ecu_name = \
-            self._get_unique_arxml_child(ecu_instance,
-                                         'SHORT-NAME').text.strip()
-
-
-        ####
-        # load senders and receivers of "normal" messages
-        ####
-        if self.autosar_version_newer(4):
-            pdu_groups_spec = [
-                'ASSOCIATED-COM-I-PDU-GROUP-REFS',
-                '*&ASSOCIATED-COM-I-PDU-GROUP'
-            ]
-        else: # AUTOSAR 3
-            pdu_groups_spec = [
-                'ASSOCIATED-I-PDU-GROUP-REFS',
-                '*&ASSOCIATED-I-PDU-GROUP'
-            ]
-
-        for pdu_group in self._get_arxml_children(ecu_instance,
-                                                  pdu_groups_spec):
-            comm_dir = \
-                self._get_unique_arxml_child(pdu_group,
-                                             'COMMUNICATION-DIRECTION')
-            comm_dir = comm_dir.text
-
-            if self.autosar_version_newer(4):
-                pdu_spec = [
-                    'I-SIGNAL-I-PDUS',
-                    '*I-SIGNAL-I-PDU-REF-CONDITIONAL',
-                    '&I-SIGNAL-I-PDU'
-                ]
-            else: # AUTOSAR 3
-                pdu_spec = [
-                    'I-PDU-REFS',
-                    '*&I-PDU'
-                ]
-
-            for pdu in self._get_arxml_children(pdu_group, pdu_spec):
-                pdu_path = self._node_to_arxml_path.get(pdu)
-                pdu_messages = \
-                    self.__get_messages_of_pdu(messages, pdu_path)
-
-                if comm_dir == 'IN':
-                    for pdu_message in pdu_messages:
-                        for signal in pdu_message.signals:
-                            if ecu_name not in signal.receivers:
-                                signal.receivers.append(ecu_name)
-                elif comm_dir == 'OUT':
-                    for pdu_message in pdu_messages:
-                        if ecu_name not in pdu_message.senders:
-                            pdu_message.senders.append(ecu_name)
-
     def _load_senders_receivers_of_nm_pdus(self, package, messages):
         ####
         # senders and receivers of network management messages
@@ -916,203 +860,6 @@ class SystemLoader:
                 freshness_tx_bit_length=fresh_tx_len,
                 auth_tx_bit_length=auth_tx_len)
 
-
-    def _load_pdu(self, pdu, frame_name, next_selector_idx):
-        is_secured = pdu.tag == f'{{{self.xml_namespace}}}SECURED-I-PDU'
-        is_container = pdu.tag == f'{{{self.xml_namespace}}}CONTAINER-I-PDU'
-        is_multiplexed = pdu.tag == f'{{{self.xml_namespace}}}MULTIPLEXED-I-PDU'
-
-        if is_container:
-            max_length = self._get_unique_arxml_child(pdu, 'LENGTH')
-            max_length = parse_number_string(max_length.text)
-
-            header_type = self._get_unique_arxml_child(pdu, 'HEADER-TYPE')
-
-            if header_type.text != 'SHORT-HEADER':
-                LOGGER.warning(f'Only short headers are currently supported '
-                               f'for container frames. Frame "{frame_name}" '
-                               f'Uses "{header_type.text}"!')
-                return \
-                    next_selector_idx, \
-                    max_length, \
-                    [], \
-                    None, \
-                    [], \
-                    None
-
-            contained_pdus = \
-                self._get_arxml_children(pdu,
-                                         [
-                                             'CONTAINED-PDU-TRIGGERING-REFS',
-                                             '*&CONTAINED-PDU-TRIGGERING',
-                                             '&I-PDU'
-                                         ])
-            child_pdu_paths = []
-            contained_messages = []
-            for contained_pdu in contained_pdus:
-                name = \
-                    self._get_unique_arxml_child(contained_pdu, 'SHORT-NAME')
-                name = name.text
-
-                length = \
-                    self._get_unique_arxml_child(contained_pdu, 'LENGTH')
-                length = parse_number_string(length.text)
-
-                header_id = \
-                    self._get_unique_arxml_child(contained_pdu,
-                                                 [
-                                                     'CONTAINED-I-PDU-PROPS',
-                                                     'HEADER-ID-SHORT-HEADER'
-                                                 ])
-                header_id = parse_number_string(header_id.text)
-
-                comments = self._load_comments(contained_pdu)
-
-                # the bit pattern used to fill in unused bits to avoid
-                # undefined behaviour/information leaks
-                unused_bit_pattern = \
-                    self._get_unique_arxml_child(contained_pdu,
-                                                 'UNUSED-BIT-PATTERN')
-                unused_bit_pattern = \
-                    0xff if unused_bit_pattern is None \
-                    else parse_number_string(unused_bit_pattern.text)
-
-                next_selector_idx, \
-                    payload_length, \
-                    signals, \
-                    cycle_time, \
-                    contained_pdu_paths, \
-                    contained_inner_messages = \
-                        self._load_pdu(contained_pdu,
-                                       frame_name,
-                                       next_selector_idx)
-
-                assert contained_inner_messages is None, \
-                    "Nested containers are not supported!"
-
-                contained_pdu_path = self._node_to_arxml_path[contained_pdu]
-                contained_pdu_paths.append(contained_pdu_path)
-                child_pdu_paths.extend(contained_pdu_paths)
-
-                # create the autosar specifics of the contained_message
-                contained_autosar_specifics = AutosarMessageSpecifics()
-                contained_autosar_specifics._pdu_paths = contained_pdu_paths
-                is_secured = \
-                    (contained_pdu.tag ==
-                     f'{{{self.xml_namespace}}}SECURED-I-PDU')
-
-                # load the data ID of the PDU via its associated
-                # signal group (if it is specified this way)
-                self._load_e2e_data_id_from_signal_group(
-                    contained_pdu,
-                    contained_autosar_specifics)
-                if is_secured:
-                    self._load_secured_properties(name,
-                                                  contained_pdu,
-                                                  signals,
-                                                  contained_autosar_specifics)
-
-                contained_message = \
-                    Message(header_id=header_id,
-                            # work-around the hard-coded assumption
-                            # that a message must always exhibit a
-                            # frame ID
-                            frame_id=1,
-                            name=name,
-                            length=length,
-                            cycle_time=cycle_time,
-                            signals=signals,
-                            unused_bit_pattern=unused_bit_pattern,
-                            comment=comments,
-                            autosar_specifics=contained_autosar_specifics,
-                            sort_signals=self._sort_signals)
-
-                contained_messages.append(contained_message)
-
-            return next_selector_idx, \
-                max_length, \
-                [], \
-                None, \
-                child_pdu_paths, \
-                contained_messages
-
-        elif is_secured:
-            # secured PDUs reference a payload PDU and some
-            # authentication and freshness properties. Currently, we
-            # ignore everything except for the payload.
-            payload_pdu = \
-                self._get_unique_arxml_child(pdu, [ '&PAYLOAD', '&I-PDU' ])
-            assert payload_pdu is not None, \
-                "Secured PDUs must specify a payload PDU!"
-
-            next_selector_idx, \
-                payload_length, \
-                signals, \
-                cycle_time, \
-                child_pdu_paths, \
-                contained_messages = \
-                    self._load_pdu(payload_pdu, frame_name, next_selector_idx)
-
-            payload_pdu_path = self._node_to_arxml_path[payload_pdu]
-            child_pdu_paths.append(payload_pdu_path)
-
-            return next_selector_idx, \
-                payload_length, \
-                signals, \
-                cycle_time, \
-                child_pdu_paths, \
-                contained_messages
-
-        # load all data associated with this PDU.
-        signals = []
-        child_pdu_paths = []
-
-        byte_length = self._get_unique_arxml_child(pdu, 'LENGTH')
-        if byte_length is not None:
-            byte_length = parse_number_string(byte_length.text)
-
-        if self.autosar_version_newer(4):
-            time_period_location = [
-                'I-PDU-TIMING-SPECIFICATIONS',
-                'I-PDU-TIMING',
-                'TRANSMISSION-MODE-DECLARATION',
-                'TRANSMISSION-MODE-TRUE-TIMING',
-                'CYCLIC-TIMING',
-                'TIME-PERIOD',
-                'VALUE',
-            ]
-        else:
-            time_period_location = [
-                'I-PDU-TIMING-SPECIFICATION',
-                'CYCLIC-TIMING',
-                'REPEATING-TIME',
-                'VALUE',
-            ]
-
-        time_period = \
-            self._get_unique_arxml_child(pdu, time_period_location)
-
-        cycle_time = None
-        if time_period is not None:
-            cycle_time = int(float(time_period.text) * 1000)
-
-        # ordinary non-multiplexed message
-        signals = self._load_pdu_signals(pdu)
-
-        if is_multiplexed:
-            # multiplexed signals
-            pdu_signals, cycle_time, child_pdu_paths = \
-                self._load_multiplexed_pdu(pdu, frame_name, next_selector_idx)
-            signals.extend(pdu_signals)
-
-        return \
-            next_selector_idx, \
-            byte_length, \
-            signals, \
-            cycle_time, \
-            child_pdu_paths, \
-            None
-
     def _load_multiplexed_pdu(self, pdu, frame_name, next_selector_idx):
         child_pdu_paths = []
 
@@ -1362,25 +1109,6 @@ class SystemLoader:
 
         return False if can_addressing_mode is None \
                      else can_addressing_mode.text == 'EXTENDED'
-
-    def _load_comments(self, node):
-        result = {}
-
-        for l_2 in self._get_arxml_children(node, ['DESC', '*L-2']):
-            if l_2.text is None:
-                continue
-
-            lang = l_2.attrib.get('L', 'EN')
-
-            # remove leading and trailing white space from each line
-            # of multi-line comments
-            tmp = [ x.strip() for x in l_2.text.split('\n') ]
-            result[lang] = '\n'.join(tmp)
-
-        if len(result) == 0:
-            return None
-
-        return result
 
     def _load_e2e_data_id_from_signal_group(self,
                                             pdu,
@@ -1767,81 +1495,6 @@ class SystemLoader:
             choices[value] = NamedSignalValue(value, name, comments)
 
         return choices
-
-    def _load_linear_scale(self, compu_scale):
-        # load the scaling factor an offset
-        compu_rational_coeffs = \
-            self._get_unique_arxml_child(compu_scale, '&COMPU-RATIONAL-COEFFS')
-
-        if compu_rational_coeffs is None:
-            factor = 1.0
-            offset = 0.0
-        else:
-            numerators = self._get_arxml_children(compu_rational_coeffs,
-                                                  ['&COMPU-NUMERATOR', '*&V'])
-
-            if len(numerators) != 2:
-                raise ValueError(
-                    f'Expected 2 numerator values for linear scaling, but '
-                    f'got {len(numerators)}.')
-
-            denominators = self._get_arxml_children(compu_rational_coeffs,
-                                                    ['&COMPU-DENOMINATOR', '*&V'])
-
-            if len(denominators) != 1:
-                raise ValueError(
-                    f'Expected 1 denominator value for linear scaling, but '
-                    f'got {len(denominators)}.')
-
-            denominator = parse_number_string(denominators[0].text, True)
-            factor = parse_number_string(numerators[1].text, True) / denominator
-            offset = parse_number_string(numerators[0].text, True) / denominator
-
-        # load the domain interval of the scale
-        lower_limit, upper_limit = self._load_scale_limits(compu_scale)
-
-        # sanity checks
-        if lower_limit is not None and \
-             upper_limit is not None and \
-             lower_limit > upper_limit:
-            LOGGER.warning(f'An valid interval should be provided for '
-                           f'the domain of scaled signals.')
-            lower_limit = None
-            upper_limit = None
-
-        if factor <= 0.0:
-            LOGGER.warning(f'Signal scaling is currently only '
-                           f'supported for positive scaling '
-                           f'factors. Expect spurious '
-                           f'results!')
-
-        # convert interval of the domain to the interval of the range
-        minimum = None if lower_limit is None else lower_limit*factor + offset
-        maximum = None if upper_limit is None else upper_limit*factor + offset
-
-        return minimum, maximum, factor, offset
-
-    def _load_linear(self, compu_method, is_float):
-        minimum = None
-        maximum = None
-        factor = 1.0
-        offset = 0.0
-
-        for compu_scale in self._get_arxml_children(compu_method,
-                                                    [
-                                                        'COMPU-INTERNAL-TO-PHYS',
-                                                        'COMPU-SCALES',
-                                                        '&COMPU-SCALE'
-                                                    ]):
-            if minimum is not None or maximum is not None:
-                LOGGER.warning(f'Signal scaling featuring multiple segments '
-                               f'is currently unsupported. Expect spurious '
-                               f'results!')
-
-            minimum, maximum, factor, offset = \
-                self._load_linear_scale(compu_scale)
-
-        return minimum, maximum, factor, offset
 
     def _load_scale_limits(self, compu_scale):
         lower_limit = \
@@ -2272,25 +1925,6 @@ class SystemLoader:
 
         return base_elems
 
-    def _get_unique_arxml_child(self, base_elem, child_location):
-        """This method does the same as get_arxml_children, but it assumes
-        that the location yields at most a single node.
-
-        It returns None if no match was found and it raises ValueError
-        if multiple nodes match the location, i.e., the returned
-        object can be used directly if the corresponding node is
-        assumed to be present.
-        """
-        tmp = self._get_arxml_children(base_elem, child_location)
-
-        if len(tmp) == 0:
-            return None
-        elif len(tmp) == 1:
-            return tmp[0]
-        else:
-            raise ValueError(f'{child_location} does not resolve into a '
-                             f'unique node')
-
     def _get_can_frame(self, can_frame_triggering):
         return self._get_unique_arxml_child(can_frame_triggering, '&FRAME')
 
@@ -2301,14 +1935,6 @@ class SystemLoader:
         else:
             return self._get_unique_arxml_child(i_signal_to_i_pdu_mapping,
                                                 '&SIGNAL')
-
-    def _get_pdu(self, can_frame):
-        return self._get_unique_arxml_child(can_frame,
-                                            [
-                                                'PDU-TO-FRAME-MAPPINGS',
-                                                '&PDU-TO-FRAME-MAPPING',
-                                                '&PDU'
-                                            ])
 
     def _get_pdu_path(self, can_frame):
         pdu_ref = self._get_unique_arxml_child(can_frame,
