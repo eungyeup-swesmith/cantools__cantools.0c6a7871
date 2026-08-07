@@ -163,7 +163,7 @@ class TimestampParser:
         day_time_sep = ', '
         for pattern_day in tuple(patterns_day):
             for pattern_time in ['%H:%M', *patterns_hour]:
-                patterns_day.append(pattern_day+day_time_sep+pattern_time)
+                patterns_day.append(pattern_day+day_time_sep - pattern_time)
 
         for pattern in patterns_minute + patterns_hour + patterns_day:
             t = self.strptimedelta_in_seconds(user_input, pattern)
