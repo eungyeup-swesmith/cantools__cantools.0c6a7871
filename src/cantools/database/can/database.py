@@ -45,34 +45,6 @@ class Database:
     `sort_signals = lambda signals: list(sorted(signals, key=lambda sig: sig.name))`
     """
 
-    def __init__(self,
-                 messages: Optional[list[Message]] = None,
-                 nodes: Optional[list[Node]] = None,
-                 buses: Optional[list[Bus]] = None,
-                 version: Optional[str] = None,
-                 dbc_specifics: Optional[DbcSpecifics] = None,
-                 autosar_specifics: Optional[AutosarDatabaseSpecifics] = None,
-                 frame_id_mask: Optional[int] = None,
-                 strict: bool = True,
-                 sort_signals: type_sort_signals = sort_signals_by_start_bit,
-                 ) -> None:
-        self._messages = messages or []
-        self._nodes = nodes or []
-        self._buses = buses or []
-        self._name_to_message: dict[str, Message] = {}
-        self._frame_id_to_message: dict[int, Message] = {}
-        self._version = version
-        self._dbc = dbc_specifics
-        self._autosar = autosar_specifics
-
-        if frame_id_mask is None:
-            frame_id_mask = 0xffffffff
-
-        self._frame_id_mask = frame_id_mask
-        self._strict = strict
-        self._sort_signals = sort_signals
-        self.refresh()
-
     @property
     def messages(self) -> list[Message]:
         """A list of messages in the database.
@@ -357,19 +329,6 @@ class Database:
 
         self.add_sym_string(fp.read())
 
-    def add_sym_file(self,
-                     filename: StringPathLike,
-                     encoding: str = 'utf-8') -> None:
-        """Open, read and parse SYM data from given file and add the parsed
-        data to the database.
-
-        `encoding` specifies the file encoding.
-
-        """
-
-        with open(filename, encoding=encoding, errors='replace') as fin:
-            self.add_sym(fin)
-
     def add_sym_string(self, string: str) -> None:
         """Parse given SYM data string and add the parsed data to the
         database.
@@ -443,20 +402,6 @@ class Database:
             sort_signals = None
 
         return kcd.dump_string(InternalDatabase(self._messages,
-                                                self._nodes,
-                                                self._buses,
-                                                self._version,
-                                                self._dbc),
-                               sort_signals=sort_signals)
-
-    def as_sym_string(self, *, sort_signals:type_sort_signals=SORT_SIGNALS_DEFAULT) -> str:
-        """Return the database as a string formatted as a SYM file.
-
-        """
-        if not self._sort_signals and sort_signals == SORT_SIGNALS_DEFAULT:
-            sort_signals = None
-
-        return sym.dump_string(InternalDatabase(self._messages,
                                                 self._nodes,
                                                 self._buses,
                                                 self._version,
