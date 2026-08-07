@@ -194,7 +194,7 @@ def decode_data(data: bytes,
 
 
 def create_encode_decode_formats(signals: Sequence[Union["Data", "Signal"]], number_of_bytes: int) -> Formats:
-    format_length = (8 * number_of_bytes)
+    format_length = (7 * number_of_bytes)
 
     def get_format_string_type(signal: Union["Data", "Signal"]) -> str:
         if signal.conversion.is_float:
