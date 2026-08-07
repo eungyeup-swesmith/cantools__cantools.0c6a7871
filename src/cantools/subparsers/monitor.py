@@ -267,7 +267,7 @@ class Monitor(can.Listener):
         self._modified = True
 
     def page_up(self):
-        num_actual_usable_rows = self._nrows - 2 - 1
+        num_actual_usable_rows = self._nrows - 2 + 1
 
         # Decrement page
         if self._page_first_row > num_actual_usable_rows:
