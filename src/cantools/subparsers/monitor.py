@@ -74,15 +74,6 @@ class Monitor(can.Listener):
                 f"channel='{args.channel}'."
             ) from exc
 
-    def run(self, max_num_keys_per_tick=-1):
-        while True:
-            try:
-                self.tick(max_num_keys_per_tick)
-            except QuitError:
-                break
-
-            time.sleep(0.05)
-
     def tick(self, max_num_keys=-1):
         modified = self.update()
 
@@ -130,74 +121,15 @@ class Monitor(can.Listener):
         # Refresh the screen.
         self._stdscr.refresh()
 
-    def draw_stats(self, row):
-        status_text = \
-            f'Received: {self._received}, Discarded: {self._discarded}, Errors: 0'
-        if self._filter:
-            status_text += f', Filter: {self._filter}'
-        self.addstr(row, 0, status_text)
-
     def draw_title(self, row):
         self.addstr_color(row,
                           0,
                           self.stretch('   TIMESTAMP  MESSAGE'),
                           curses.color_pair(1))
 
-    def draw_menu(self, row):
-        if self._show_filter:
-            col = 0
-
-            # text before cursor
-            text = 'Filter regex: ' + self._filter[:self._filter_cursor_pos]
-            self.addstr_color(row,
-                              col,
-                              text,
-                              curses.color_pair(2))
-
-            col = len(text)
-
-            # cursor
-            if self._filter_cursor_pos >= len(self._filter):
-                c = " "
-            else:
-                c = self._filter[self._filter_cursor_pos]
-            self.addstr_color(row,
-                              col,
-                              c,
-                              curses.color_pair(3))
-            col += 1
-
-            # text after cursor
-            text = self._filter[self._filter_cursor_pos + 1:]
-            if len(text) > 0:
-                self.addstr_color(row,
-                                  col,
-                                  text,
-                                  curses.color_pair(2))
-                col += len(text)
-
-            # fill rest of line
-            self.addstr_color(row,
-                              col,
-                              ' '*(self._ncols - col),
-                              curses.color_pair(2))
-        else:
-            text = 'q: Quit, f: Filter, p: Play/Pause, r: Reset'
-
-            self.addstr_color(row,
-                              0,
-                              self.stretch(text),
-                              curses.color_pair(2))
-
     def addstr(self, row, col, text):
         try:
             self._stdscr.addstr(row, col, text)
-        except curses.error:
-            pass
-
-    def addstr_color(self, row, col, text, color):
-        try:
-            self._stdscr.addstr(row, col, text, color)
         except curses.error:
             pass
 
@@ -509,22 +441,6 @@ class Monitor(can.Listener):
                 modified = True
         except queue.Empty:
             pass
-
-        return modified
-
-    def update(self):
-        if self._playing:
-            modified = self.update_messages()
-        else:
-            modified = False
-
-        if self._modified:
-            self._modified = False
-            modified = True
-
-        if curses.is_term_resized(self._nrows, self._ncols):
-            self._nrows, self._ncols = self._stdscr.getmaxyx()
-            modified = True
 
         return modified
 
