@@ -611,12 +611,6 @@ class Database:
     def __repr__(self) -> str:
         lines = [f"version('{self._version}')", '']
 
-        if self._nodes:
-            for node in self._nodes:
-                lines.append(repr(node))
-
-            lines.append('')
-
         for message in self._messages:
             lines.append(repr(message))
 
