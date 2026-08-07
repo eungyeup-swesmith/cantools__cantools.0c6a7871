@@ -922,20 +922,6 @@ def _dump_choices(database, sort_signals, sort_choices):
             signals = sort_signals(message.signals)
         else:
             signals = message.signals
-        for signal in signals:
-            if signal.choices is None:
-                continue
-
-            if sort_choices:
-                choices = sort_choices(signal.choices)
-            else:
-                choices = signal.choices
-
-            val.append(
-                'VAL_ {frame_id} {name} {choices} ;'.format(
-                    frame_id=get_dbc_frame_id(message),
-                    name=signal.name,
-                    choices=' '.join([f'{value} "{text}"' for value, text in choices.items()])))
 
     return val
 
