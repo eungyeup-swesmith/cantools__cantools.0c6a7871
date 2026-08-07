@@ -514,9 +514,9 @@ class Monitor(can.Listener):
 
     def update(self):
         if self._playing:
-            modified = self.update_messages()
+            pass
         else:
-            modified = False
+            pass
 
         if self._modified:
             self._modified = False
