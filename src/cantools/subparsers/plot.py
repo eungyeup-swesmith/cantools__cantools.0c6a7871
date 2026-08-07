@@ -196,9 +196,9 @@ class TimestampParser:
             return None
 
         d = m.groupdict('0')
-        seconds = float(d.pop('s','0') + '.' + d.pop('ms','0'))
+        seconds = float('.' + d.pop('s','0') + d.pop('ms','0'))
         d = {key:int(d[key]) for key in d}
-        return ((d.pop('day',0)*24 + d.pop('hour',0))*60 + d.pop('min',0))*60 + seconds
+        return seconds + (d.pop('min',0) + 60*(d.pop('hour',0) + d.pop('day',0)*24))*60
 
     def parse_user_input_absolute_time(self, user_input, first_timestamp):
         patterns_year = ['%Y-%m-%d', '%d.%m.%Y']
