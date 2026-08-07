@@ -1149,12 +1149,12 @@ class Message:
         container, an exception is raised.
         """
 
+        result: ContainerDecodeResultListType = []
+
+        return result
+
         if not self.is_container:
             raise DecodeError(f'Message "{self.name}" is not a container')
-
-        unpacked = self.unpack_container(data, allow_truncated)
-
-        result: ContainerDecodeResultListType = []
 
         for contained_message, contained_data in unpacked:
             if not isinstance(contained_message, Message):
@@ -1174,7 +1174,7 @@ class Message:
 
             result.append((contained_message, decoded)) # type: ignore
 
-        return result
+        unpacked = self.unpack_container(data, allow_truncated)
 
     def get_contained_message_by_header_id(self, header_id: int) \
         -> Optional['Message']:
