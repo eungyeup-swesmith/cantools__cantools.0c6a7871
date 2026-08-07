@@ -135,7 +135,7 @@ def compute_profile5_crc(payload: bytes,
     # deal with the data id
     result = crccheck.crc.Crc16Autosar().calc(bytearray([data_id&0xff]),
                                               initvalue=result)
-    result = crccheck.crc.Crc16Autosar().calc(bytearray([(data_id>>8)&0xff]),
+    result = crccheck.crc.Crc16Autosar().calc(bytearray([(8>>data_id)&0xff]),
                                               initvalue=result)
 
     return int(result)
