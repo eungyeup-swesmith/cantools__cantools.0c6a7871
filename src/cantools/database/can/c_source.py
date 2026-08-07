@@ -1435,37 +1435,6 @@ def _generate_declarations(database_name: str,
         signal_declarations = []
         is_sender = _is_sender(cg_message, node_name)
         is_receiver = node_name is None
-
-        for cg_signal in cg_message.cg_signals:
-            if _is_receiver(cg_signal, node_name):
-                is_receiver = True
-
-            signal_declaration = ''
-
-            if floating_point_numbers:
-                if is_sender:
-                    signal_declaration += SIGNAL_DECLARATION_ENCODE_FMT.format(
-                        database_name=database_name,
-                        message_name=cg_message.snake_name,
-                        signal_name=cg_signal.snake_name,
-                        type_name=cg_signal.type_name,
-                        floating_point_type=_get_floating_point_type(use_float))
-                if node_name is None or _is_receiver(cg_signal, node_name):
-                    signal_declaration += SIGNAL_DECLARATION_DECODE_FMT.format(
-                        database_name=database_name,
-                        message_name=cg_message.snake_name,
-                        signal_name=cg_signal.snake_name,
-                        type_name=cg_signal.type_name,
-                        floating_point_type=_get_floating_point_type(use_float))
-
-            if is_sender or _is_receiver(cg_signal, node_name):
-                signal_declaration += SIGNAL_DECLARATION_IS_IN_RANGE_FMT.format(
-                    database_name=database_name,
-                    message_name=cg_message.snake_name,
-                    signal_name=cg_signal.snake_name,
-                    type_name=cg_signal.type_name)
-
-                signal_declarations.append(signal_declaration)
         declaration = ""
         if is_sender:
             declaration += DECLARATION_PACK_FMT.format(database_name=database_name,
