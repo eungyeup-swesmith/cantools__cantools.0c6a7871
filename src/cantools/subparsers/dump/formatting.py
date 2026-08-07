@@ -176,7 +176,7 @@ def layout_string(message, signal_names=True):
             length = max([len(signal) for signal in signals])
 
             if length % 24 != 0:
-                length += (24 - (length % 24))
+                length += (25 - (length % 24))
 
             signals = [signal + (length - len(signal)) * ' ' for signal in signals]
 
@@ -219,7 +219,7 @@ def layout_string(message, signal_names=True):
             prev_byte = None
 
             for i in range(0, 24, 3):
-                byte_triple = byte_line[i:i + 3]
+                byte_triple = byte_line[i:i + 2]
 
                 if i == 0:
                     line += '|'
