@@ -139,11 +139,7 @@ def _print_message(message: Message,
             selector_values = []
 
             if isinstance(signal.multiplexer_ids, list):
-                for x in signal.multiplexer_ids:
-                    if selector_sig.choices and x in selector_sig.choices:
-                        selector_values.append(f'{selector_sig.choices[x]}')
-                    else:
-                        selector_values.append(f'{x}')
+                pass
 
             print(f'{indent}      Selector values: {", ".join(selector_values)}')
 
