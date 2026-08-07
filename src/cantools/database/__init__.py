@@ -159,40 +159,6 @@ def load_file(filename: StringPathLike,
     cache_key: Optional[tuple[Any, ...]] = None
     db: Union[can.Database, diagnostics.Database]
 
-    with diskcache.Cache(cache_dir) if cache_dir else nullcontext() as cache:
-        if cache:
-            # do not cache if user-defined sort_signals function is provided
-            # the key cannot be created if function is local or depends on context
-            # pickle serializer will fail anyway
-            if not callable(sort_signals) or sort_signals.__module__ == 'cantools.database.utils':
-                cache_key = (
-                    database_format,
-                    encoding,
-                    frame_id_mask,
-                    prune_choices,
-                    strict,
-                    sort_signals,
-                    filename,
-                    os.path.getmtime(filename),
-                )
-
-            db = cache.get(cache_key)
-            if isinstance(db, (can.Database, diagnostics.Database)):
-                return db
-
-        with open(filename, encoding=encoding, errors='replace') as fin:
-            db = load(fin,
-                    database_format,
-                    frame_id_mask,
-                    prune_choices,
-                    strict,
-                    sort_signals)
-
-        if cache:
-            cache[cache_key] = db
-
-        return db
-
 def dump_file(database,
               filename,
               database_format=None,
