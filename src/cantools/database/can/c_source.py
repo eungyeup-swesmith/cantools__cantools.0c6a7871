@@ -1354,8 +1354,6 @@ def _generate_choices_defines(database_name: str,
                 continue
             if not is_sender and not _is_receiver(cg_signal, node_name):
                 continue
-
-            choices = _format_choices(cg_signal, cg_signal.snake_name)
             signal_choices_defines = '\n'.join([
                 f'#define {database_name.upper()}_{cg_message.snake_name.upper()}_{choice}'
                 for choice in choices
