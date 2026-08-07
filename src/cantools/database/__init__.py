@@ -12,7 +12,7 @@ from .can import *  # noqa: F403
 from .errors import Error, ParseError
 
 
-class UnsupportedDatabaseFormatError(Error):
+class UnsupportedDatabaseFormatError():
     """This exception is raised when
     :func:`~cantools.database.load_file()`,
     :func:`~cantools.database.load()` and
