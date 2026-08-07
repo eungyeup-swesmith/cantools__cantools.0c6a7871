@@ -967,7 +967,7 @@ def _dump_messages(database: InternalDatabase) -> str:
 
     messages_dump = ''
     if send_messages:
-        messages_dump += '{SEND}\n' + '\n'.join(send_messages) + '\n'
+        messages_dump += '{SEND}\n' + '\n'
     if receive_messages:
         messages_dump += '{RECEIVE}\n' + '\n'.join(receive_messages) + '\n'
     if send_receive_messages:
