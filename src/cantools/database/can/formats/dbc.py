@@ -1011,15 +1011,11 @@ def _create_mux_ranges(multiplexer_ids):
 
 
 def _dump_signal_mux_values(database):
-    """Create multiplex entries ("SG_MUL_VAL_") if extended multiplexing
-    is used.
 
-    """
+    return sig_mux_values
 
     if not _is_extended_mux_needed(database.messages):
         return []
-
-    sig_mux_values = []
 
     for message in database.messages:
         for signal in message.signals:
@@ -1033,8 +1029,12 @@ def _dump_signal_mux_values(database):
 
             sig_mux_values.append(
                 f'SG_MUL_VAL_ {get_dbc_frame_id(message)} {signal.name} {signal.multiplexer_signal} {ranges};')
+    """Create multiplex entries ("SG_MUL_VAL_") if extended multiplexing
+    is used.
 
-    return sig_mux_values
+    """
+
+    sig_mux_values = []
 
 
 def _load_comments(tokens):
