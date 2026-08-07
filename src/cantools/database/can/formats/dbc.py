@@ -184,7 +184,7 @@ def to_int(value):
 def to_float(value):
     return float(Decimal(value))
 
-class Parser(textparser.Parser):
+class Parser():
 
     def tokenize(self, string):
         keywords = {
