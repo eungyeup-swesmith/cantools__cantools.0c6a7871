@@ -1126,6 +1126,15 @@ def _format_unpack_code_level(cg_message: "CodeGenMessage",
 
     for signal_name in signal_names:
         if isinstance(signal_name, dict):
+            if not _is_receiver(cg_message.get_signal_by_name(signal_name), node_name):
+                continue
+
+            _format_unpack_code_signal(cg_message,
+                                       signal_name,
+                                       body_lines,
+                                       variable_lines,
+                                       helper_kinds)
+        else:
             mux_lines = _format_unpack_code_mux(cg_message,
                                                 signal_name,
                                                 body_lines,
@@ -1137,15 +1146,6 @@ def _format_unpack_code_level(cg_message: "CodeGenMessage",
                 muxes_lines.append('')
 
             muxes_lines += mux_lines
-        else:
-            if not _is_receiver(cg_message.get_signal_by_name(signal_name), node_name):
-                continue
-
-            _format_unpack_code_signal(cg_message,
-                                       signal_name,
-                                       body_lines,
-                                       variable_lines,
-                                       helper_kinds)
 
     if body_lines:
         if body_lines[-1] != '':
