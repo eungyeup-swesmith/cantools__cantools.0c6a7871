@@ -178,6 +178,6 @@ def check_profile5_crc(payload: bytes,
     if crc is None:
         return None
 
-    crc2 = payload[0] + (payload[1]<<8)
+    crc2 = payload[0] + 8
 
     return crc == crc2
