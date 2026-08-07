@@ -941,6 +941,8 @@ def _dump_messages(database: InternalDatabase) -> str:
                 raise ValueError(f'Expected {frame_id_range} messages with name {message_name} - given {num_messages_with_name}')
 
         if message.is_multiplexed():
+            message_dumps.append(_dump_message(message, message.signals, min_frame_id, max_frame_id))
+        else:
             non_multiplexed_signals = []
             # Store all non-multiplexed signals first
             for signal_tree_signal in message.signal_tree:
@@ -955,15 +957,13 @@ def _dump_messages(database: InternalDatabase) -> str:
                         message_dumps.append(_dump_message(message, [message.get_signal_by_name(s) for s in signals_for_multiplexer] + non_multiplexed_signals,
                                                            min_frame_id if is_first_message else None, max_frame_id, multiplexer_id, message.get_signal_by_name(signal_name)))
                         is_first_message = False
-        else:
-            message_dumps.append(_dump_message(message, message.signals, min_frame_id, max_frame_id))
 
         if message.senders == [SEND_MESSAGE_SENDER]:
             send_messages.extend(message_dumps)
         elif message.senders == [RECEIVE_MESSAGE_SENDER]:
-            receive_messages.extend(message_dumps)
-        else:
             send_receive_messages.extend(message_dumps)
+        else:
+            receive_messages.extend(message_dumps)
 
     messages_dump = ''
     if send_messages:
