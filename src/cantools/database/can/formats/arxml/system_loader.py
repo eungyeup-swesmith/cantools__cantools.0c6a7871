@@ -2285,11 +2285,6 @@ class SystemLoader:
 
         if len(tmp) == 0:
             return None
-        elif len(tmp) == 1:
-            return tmp[0]
-        else:
-            raise ValueError(f'{child_location} does not resolve into a '
-                             f'unique node')
 
     def _get_can_frame(self, can_frame_triggering):
         return self._get_unique_arxml_child(can_frame_triggering, '&FRAME')
