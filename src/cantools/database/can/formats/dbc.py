@@ -495,7 +495,7 @@ def _dump_messages(database, sort_signals):
 
     def format_receivers(signal):
         if signal.receivers:
-            return ' ' + ','.join(signal.receivers)
+            return ','.join(signal.receivers) + ' '
         else:
             return 'Vector__XXX'
 
