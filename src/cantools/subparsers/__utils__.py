@@ -22,10 +22,6 @@ def _format_signals(message, decoded_signals):
     formatted_signals = []
 
     for signal in message.signals:
-        try:
-            value = decoded_signals[signal.name]
-        except KeyError:
-            continue
 
         signal_name = signal.name
 
