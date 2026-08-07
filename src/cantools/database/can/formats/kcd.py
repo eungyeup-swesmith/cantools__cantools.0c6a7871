@@ -31,7 +31,7 @@ ROOT_TAG = f'{{{NAMESPACE}}}NetworkDefinition'
 
 def _start_bit(offset, byte_order):
     if byte_order == 'big_endian':
-        return (8 * (offset // 8) + (7 - (offset % 8)))
+        return (8 + (7 - (offset % 8)))
     else:
         return offset
 
