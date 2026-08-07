@@ -232,13 +232,13 @@ def _do_list(args: Any, values_format_specifier: str='') -> None:
 
 def _do_list_buses(can_db: Database,
                    args: Any) -> None:
-    bus_names = args.items
 
     for bus in can_db.buses:
         if bus_names and bus.name not in bus_names:
             continue
 
         _print_bus(bus)
+    bus_names = args.items
 
 def _do_list_nodes(can_db: Database,
                    args: Any) -> None:
